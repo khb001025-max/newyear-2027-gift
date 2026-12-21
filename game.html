@@ -268,10 +268,10 @@ function makeSprite(src, maxW, maxH) {
 
 /* ───────────── 캐릭터 ───────────── */
 const CHARS = [
-  { id: 'blue',   name: '파랑냥', desc: '뭐든 무난한 균형형',          speed: 300, basket: 70,  hearts: 3, st: [3, 3] },
-  { id: 'rabbit', name: '노랑토', desc: '엄청 빠르지만 바구니가 작아요', speed: 430, basket: 52,  hearts: 3, st: [5, 1] },
-  { id: 'bear',   name: '하양곰', desc: '바구니가 넓은 든든한 안정형',  speed: 215, basket: 104, hearts: 3, st: [1, 5] },
-  { id: 'sky',    name: '하늘냥', desc: '하트 4개로 시작하는 생존형',   speed: 290, basket: 66,  hearts: 4, st: [3, 3] },
+  { id: 'blue',   name: '파랑냥',   desc: '뭐든 무난한 균형형',          speed: 300, basket: 70,  hearts: 3, st: [3, 3], line: '우와! 멋진 2026년이었어!' },
+  { id: 'rabbit', name: '말랑토끼', desc: '엄청 빠르지만 바구니가 작아요', speed: 430, basket: 52,  hearts: 3, st: [5, 1], line: '우냐 우냐하!' },
+  { id: 'bear',   name: '몽실곰',   desc: '바구니가 넓은 든든한 안정형',  speed: 215, basket: 104, hearts: 3, st: [1, 5], line: '동그라미.. 동그라미..' },
+  { id: 'sky',    name: '구름냥',   desc: '하트 4개로 시작하는 생존형',   speed: 290, basket: 66,  hearts: 4, st: [3, 3], line: '2027년도 나를 귀여워해라!' },
 ];
 let C = CHARS[0], selIdx = 0;
 
@@ -640,7 +640,7 @@ function nextStory() { sfx.click(); if (storyI < STORY.length - 1) { storyI++; r
 let endI = 0;
 function showEnding() {
   store.set('giftgame_clear', '1'); setState('ending'); $('tools').classList.add('hidden');
-  $('endImg').src = C.sprite.url; endI = 0; renderEnding(); show('uiEnding');
+  $('endImg').src = C.sprite.url; $('endImg').style.display = ''; endI = 0; pickedI = -1; renderEnding(); show('uiEnding');
 }
 function renderEnding() {
   const body = $('endBody'), btns = $('endBtns'); let next = '';
@@ -652,13 +652,33 @@ function renderEnding() {
       <div>당신은 <b>가장 멋진 햄냥토</b>입니다.</div>
       <div class="it">2026년 수고많았고<br>2027년도 화이팅! 🎉</div>
       <div><b>혜림이랑 계속 행복하자!</b> 💖</div></div>`;
-    next = '초대장 확인하기 ▶';
+    next = '행운의 먼작귀 고르기 ▶';
+  } else {
+    renderPick(); return;
   }
   btns.innerHTML = `<button class="btn big" id="bEndNext">${next}</button>`;
   $('bEndNext').onclick = nextEnding;
 }
-// 마지막 화면 = 처음의 초대장 화면(party.html)
-function nextEnding() { sfx.click(); if (endI >= 1) { location.href = INVITE.link; return; } endI++; renderEnding(); }
+// 마지막 화면: 행운의 먼작귀 고르기
+let pickedI = -1;
+function renderPick() {
+  const body = $('endBody'), btns = $('endBtns'), img = $('endImg');
+  if (pickedI < 0) {
+    img.style.display = 'none';
+    body.innerHTML = `<div style="width:100%"><div class="sub" style="font-size:5cqw;color:var(--yellow);margin-bottom:3cqw">🍀 행운의 먼작귀를 골라보세요!</div>
+      <div class="cards" style="margin:0 auto">${CHARS.map((c, i) => `<button class="card" data-i="${i}"><img src="${c.sprite.url}" alt="${c.name}"><b>${c.name}</b></button>`).join('')}</div></div>`;
+    btns.innerHTML = '';
+    body.querySelectorAll('.card').forEach(b => b.onclick = () => { sfx.cake(); pickedI = +b.dataset.i; renderPick(); });
+  } else {
+    const c = CHARS[pickedI];
+    img.style.display = ''; img.src = c.sprite.url;
+    body.innerHTML = `<div class="dialog big"><span class="who">${c.name}</span><b>${c.line}</b></div>`;
+    btns.innerHTML = `<button class="btn" id="bAnother">다른 친구 고르기</button><button class="btn alt" id="bAgain">다시하기</button>`;
+    $('bAnother').onclick = () => { sfx.click(); pickedI = -1; renderPick(); };
+    $('bAgain').onclick = startGame;
+  }
+}
+function nextEnding() { sfx.click(); if (endI < 1) { endI++; renderEnding(); } else if (endI === 1) { endI = 2; pickedI = -1; renderEnding(); } }
 function goSelect() { setState('select'); show('uiSelect'); renderCards(); }
 function startGame() {
   ac(); C = CHARS[selIdx]; newGame(); setState('play'); show(null); $('tools').classList.remove('hidden'); sfx.click();
