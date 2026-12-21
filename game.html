@@ -648,10 +648,10 @@ function renderEnding() {
     body.innerHTML = `<div class="dialog big"><span class="who">${C.name}</span>우와!<br><b>파티에 초대받았어!</b> 🎉</div>`;
     next = '초대장 열어보기 ▶';
   } else if (endI === 1) {
-    body.innerHTML = `<div class="invite final"><div class="ih">💌 INVITATION 💌</div>
+    body.innerHTML = `<div class="invite final">
       <div>당신은 <b>가장 멋진 햄냥토</b>입니다.</div>
       <div class="it">2026년 수고많았고<br>2027년도 화이팅! 🎉</div>
-      <div>📅 ${INVITE.date}</div><div>📍 ${INVITE.place}</div><div><b>혜림이랑 계속 행복하자!</b> 💖</div></div>`;
+      <div><b>혜림이랑 계속 행복하자!</b> 💖</div></div>`;
     next = '초대장 확인하기 ▶';
   }
   btns.innerHTML = `<button class="btn big" id="bEndNext">${next}</button>`;
